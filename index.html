@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SENDAI in 202603</title>
+    
+    <!-- PWA / Add to Home Screen Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Sendai2026">
+    <meta name="theme-color" content="#f8f9fa">
+    <link rel="apple-touch-icon" href="https://img.icons8.com/color/512/japan-map.png">
+    <link rel="icon" href="https://img.icons8.com/color/512/japan-map.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --accent: #2d3436;
+            --primary: #4a69bd;
+            --card-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg);
+            color: #2d3436;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            padding-bottom: calc(180px + env(safe-area-inset-bottom));
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .bottom-nav-container {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 12px 48px rgba(0,0,0,0.15);
+            bottom: calc(32px + env(safe-area-inset-bottom));
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+
+        .nav-btn {
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.9);
+            background: rgba(74, 105, 189, 0.1);
+        }
+
+        .entry-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .day-section {
+            scroll-margin-top: 160px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .pulse-light {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .badge-必吃美食 { background: #fff9db; color: #f08c00; border: 1px solid #ffe066; }
+        .badge-必點菜單 { background: #fff5f5; color: #e03131; border: 1px solid #ffc9c9; }
+        .badge-必買伴手禮 { background: #e7f5ff; color: #1971c2; border: 1px solid #a5d8ff; }
+        .badge-重要預約代號 { background: #ebfbee; color: #2f9e44; border: 1px solid #b2f2bb; }
+        .badge-攻略 { background: #f8f9fa; color: #495057; border: 1px solid #dee2e6; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="fixed top-0 left-0 right-0 z-[100] glass-nav">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex flex-col gap-3">
+            <div class="flex justify-between items-center">
+                <span class="text-xl font-bold tracking-tight text-slate-800">SENDAI in 202603</span>
+                <div id="global-weather" class="text-xs font-medium bg-slate-100 px-3 py-1 rounded-full text-slate-600 flex items-center gap-1">
+                   <span class="pulse-light text-indigo-500">●</span> <span id="weather-text">即時資訊同步中</span>
+                </div>
+            </div>
+            <div id="day-tabs" class="flex gap-2 overflow-x-auto no-scrollbar py-1"></div>
+        </div>
+    </nav>
+
+    <div id="main-content" class="max-w-2xl mx-auto px-5 pt-36"></div>
+
+    <nav class="fixed left-1/2 -translate-x-1/2 w-[92%] max-w-md bottom-nav-container rounded-[32px] z-[9999] overflow-hidden">
+        <div class="flex justify-around items-center h-20">
+            <button onclick="navigate('itinerary')" class="nav-btn w-1/3 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-600 h-full" id="nav-itinerary">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] font-bold mt-1 uppercase tracking-widest">Plan</span>
+            </button>
+            <button onclick="navigate('tools')" class="nav-btn w-1/3 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-600 h-full" id="nav-tools">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.407 2.67 1M12 17V7m0 10c-1.11 0-2.08-.407-2.67-1M3 12a9 9 0 1118 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[10px] font-bold mt-1 uppercase tracking-widest">Finance</span>
+            </button>
+            <button onclick="navigate('info')" class="nav-btn w-1/3 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-600 h-full" id="nav-info">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[10px] font-bold mt-1 uppercase tracking-widest">Info</span>
+            </button>
+        </div>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, query, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sendai-premium-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        if (firebaseConfig) {
+            const app = initializeApp(firebaseConfig);
+            window.db = getFirestore(app);
+            window.auth = getAuth(app);
+            
+            async function authenticate() {
+                try {
+                    if (initialAuthToken) await signInWithCustomToken(window.auth, initialAuthToken);
+                    else await signInAnonymously(window.auth);
+                } catch(e) { await signInAnonymously(window.auth); }
+            }
+
+            onAuthStateChanged(window.auth, (user) => {
+                if (user) {
+                    window.userId = user.uid;
+                    window.firebaseReady = true;
+                    if (window.currentPage === 'tools') renderTools();
+                } else { authenticate(); }
+            });
+
+            window.addBudget = async (data) => {
+                if (!window.firebaseReady) return;
+                const ref = collection(window.db, 'artifacts', appId, 'users', window.userId, 'budget');
+                await addDoc(ref, { ...data, timestamp: serverTimestamp() });
+            };
+        }
+    </script>
+
+    <script>
+        const ITINERARY = [
+            {
+                date: '3/18', day: '01', location: '仙台',
+                items: [
+                    { time: '13:25', title: 'Depart KHH', desc: 'CI777 高雄起飛', type: 'transport' },
+                    { time: '17:55', title: 'Arrival SDJ', desc: '抵達仙台機場', type: 'transport' },
+                    { time: '19:30', title: 'Superhotel Check-in', desc: '仙台站東口天然溫泉', type: 'hotel' },
+                    { time: '20:00', title: 'Dinner: 善治郎', desc: '烤牛舌 仙台站前本店', type: 'food', highlight: true }
+                ]
+            },
+            {
+                date: '3/19', day: '02', location: '花卷',
+                items: [
+                    { time: 'Morning', title: '新幹線移動', desc: '前往新花卷車站', type: 'transport' },
+                    { time: 'Noon', title: '取車 & Lunch', desc: 'Marukan Restarurant 巨型霜淇淋', type: 'food' },
+                    { time: '14:00', title: '南部杜氏傳承館', desc: '酒造文化見學', type: 'spot', highlight: true },
+                    { time: '16:30', title: '宮澤賢治童話村', desc: '夢幻燈光景點', type: 'spot', highlight: true },
+                    { time: 'Night', title: '住宿: 佳松園', desc: '花卷溫泉 會席料理', type: 'hotel' }
+                ]
+            },
+            {
+                date: '3/20', day: '03', location: '盛岡',
+                items: [
+                    { time: '10:30', title: '盛岡城跡', desc: '歷史散策', type: 'spot' },
+                    { time: '14:00', title: '岩手銀行赤煉瓦館', type: 'spot' },
+                    { time: '15:30', title: '福田麵包', desc: '長田町本店', type: 'food', highlight: true },
+                    { time: '17:00', title: '小岩井農場', desc: '星空與草原', type: 'spot', highlight: true },
+                    { time: '19:30', title: '晚餐: 盛樓閣', desc: '盛岡冷麵代表', type: 'food', highlight: true }
+                ]
+            },
+            {
+                date: '3/21', day: '04', location: '猊鼻溪',
+                items: [
+                    { time: '11:00', title: '猊鼻溪乘船', desc: '溪谷與舟歌體驗', type: 'spot', highlight: true },
+                    { time: '18:00', title: '回到仙台市區', desc: '酒店京阪 仙台 Check-in', type: 'hotel' }
+                ]
+            },
+            {
+                date: '3/22', day: '05', location: '松島/鹽竈',
+                items: [
+                    { time: '10:00', title: '地底之森博物館', type: 'spot' },
+                    { time: '12:00', title: '鹽釜水產市場', desc: '自選海鮮丼', type: 'food', highlight: true },
+                    { time: '14:00', title: '鹽竈神社', type: 'spot' },
+                    { time: '16:00', title: '松島海岸', desc: '日本三景之一', type: 'spot', highlight: true },
+                    { time: '20:00', title: 'Dinner: 閣/東山', desc: '牛舌巡禮最終回', type: 'food' }
+                ]
+            },
+            {
+                date: '3/23', day: '06', location: '高雄',
+                items: [
+                    { time: '09:00', title: '仙台朝市', desc: '仙台的廚房', type: 'food' },
+                    { time: '16:00', title: 'Airport', desc: '準備返台', type: 'transport' },
+                    { time: '22:00', title: 'Home', desc: '平安抵達高雄', type: 'transport' }
+                ]
+            }
+        ];
+
+        const ACCOMMODATIONS_DATA = [
+            {
+                name: 'Superhotel 仙台站東口',
+                date: '3/18 - 3/19',
+                bookingCode: '3179-6235-1579，3179-6236-4885，3179-6237-6137，3179-6544-2726',
+                phone: '+81 22-297-9000',
+                link: 'https://drive.google.com/drive/folders/1jo9OXpcYoUU5MXARgy7-WS15e799oivw?usp=drive_link',
+                note: '包含天然溫泉'
+            },
+            {
+                name: '花卷溫泉 佳松園',
+                date: '3/19 - 3/20',
+                bookingCode: '202511210003647',
+                phone: '+81 198-37-2111',
+                link: 'https://drive.google.com/drive/folders/1kBZtzCCODvlpazDIb2MlmDI-MI3OIoeu?usp=drive_link',
+                note: '含晚餐會席料理'
+            },
+            {
+                name: 'ART飯店盛岡 (ART HOTEL Morioka)',
+                date: '3/20 - 3/21',
+                bookingCode: 'Agoda 1673547616',
+                phone: '+81 19-622-2131',
+                link: 'https://drive.google.com/file/d/1Ezsu6HLO5CAEDuEQA180wVi4_7NKCu9k/view?usp=drive_link',
+                note: '停車場 Cross terrace 3-5F (1000yen)'
+            },
+            {
+                name: 'ホテル京阪 仙台 (Hotel Keihan Sendai)',
+                date: '3/21 - 3/23',
+                bookingCode: 'Agoda 1678081149',
+                phone: '+81 22-263-0321',
+                link: 'https://drive.google.com/file/d/1TeycmOZQAhZfpcBy8c2pWkyzQSDIasvV/view?usp=drive_link',
+                note: 'Mitsumaru parking (600yen) 或 Hot house (1300yen)'
+            }
+        ];
+
+        const CAR_RENTAL_DATA = [
+            {
+                company: 'NIPPON租車公司 / Tabirai',
+                pickup: '3/19 10:30 @ 新花捲站東口營業所',
+                return: '3/22 19:00 @ 仙台站前總站',
+                bookingCode: '103075202',
+                phone: '+81 198-31-2543',
+                link: 'https://drive.google.com/file/d/1PSseZMJGM5xQijMDculYxWAkJ_FvvaSH/view?usp=drive_link',
+                plan: 'Fit同等級(SS) / 標準附加安心方案',
+                note: '僅限信用卡付款'
+            }
+        ];
+
+        window.currentPage = 'itinerary';
+        let currentDay = '3/18';
+
+        function navigate(page) {
+            window.currentPage = page;
+            const container = document.getElementById('main-content');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-indigo-600');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById(`nav-${page}`).classList.remove('text-slate-400');
+            document.getElementById(`nav-${page}`).classList.add('text-indigo-600');
+            if (page === 'itinerary') renderItinerary();
+            else if (page === 'tools') renderTools();
+            else if (page === 'info') renderInfo();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderItinerary() {
+            const container = document.getElementById('main-content');
+            const dayTabs = document.getElementById('day-tabs');
+            dayTabs.innerHTML = ITINERARY.map(d => `
+                <button onclick="scrollToDay('${d.date}')" class="day-tab-btn px-6 py-2.5 rounded-2xl text-xs font-bold transition whitespace-nowrap border ${d.date === currentDay ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-100' : 'bg-white text-slate-500 border-slate-100'}">
+                    DAY ${d.day} <span class="opacity-60 font-normal ml-1">${d.date}</span>
+                </button>
+            `).join('');
+            container.innerHTML = ITINERARY.map(day => `
+                <section id="day-${day.date.replace('/','-')}" class="day-section mb-16 animate-fade-in">
+                    <div class="flex justify-between items-end mb-6">
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500">Day ${day.day}</span>
+                            <h2 class="text-3xl font-bold text-slate-800">${day.location}</h2>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400 bg-white/50 px-3 py-1 rounded-full border border-slate-100 shadow-sm">
+                           <span class="text-xs font-bold text-slate-700">${day.date}</span>
+                           <span class="text-sm">☀️ 6°C</span>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        ${day.items.map(item => `
+                            <div class="entry-card bg-white p-6 rounded-[32px] shadow-sm flex gap-5">
+                                <div class="w-12 flex flex-col items-center">
+                                    <span class="text-xs font-bold text-slate-400">${item.time}</span>
+                                    <div class="w-[2px] h-full bg-slate-100 my-2"></div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h3 class="font-bold text-slate-800 text-lg leading-tight">${item.title}</h3>
+                                        <button onclick="openNavigation('${item.title}')" class="p-3 bg-slate-50 rounded-full text-slate-400 hover:text-indigo-600 active:scale-90 transition">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                        </button>
+                                    </div>
+                                    ${item.desc ? `<p class="text-sm text-slate-500 mt-2">${item.desc}</p>` : ''}
+                                    ${item.highlight ? `
+                                        <div class="mt-4 p-5 bg-slate-50/50 rounded-[24px] border border-slate-100">
+                                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Guide Analysis</p>
+                                            <div id="guide-${day.date}-${item.time}" class="space-y-2">
+                                                <div class="h-2 w-2/3 bg-slate-200 animate-pulse rounded"></div>
+                                                <div class="h-2 w-1/2 bg-slate-100 animate-pulse rounded"></div>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `).join('');
+            ITINERARY.forEach(day => {
+                day.items.forEach(item => { if (item.highlight) fetchAnalysis(day.date, item.time, item.title); });
+            });
+        }
+
+        async function fetchAnalysis(date, time, location) {
+            const target = document.getElementById(`guide-${date}-${time}`);
+            if (!target) return;
+            setTimeout(() => {
+                const mocks = {
+                    '善治郎': ['必吃美食: 極厚真中牛舌', '攻略: 建議 19:00 前抵達排隊'],
+                    '福田麵包': ['必吃美食: 紅豆奶油麵包', '必買伴手禮: 季節限定麵包'],
+                    '小岩井農場': ['攻略: 必看晚間點燈', '必點菜單: 自製起司蛋糕'],
+                    '猊鼻溪乘船': ['攻略: 投擲運玉許願', '重要預約代號: BKG-882'],
+                    '鹽釜水產市場': ['必吃美食: 自選海鮮丼', '攻略: 早上10點最鮮']
+                };
+                const tags = mocks[location] || ['攻略: 值得一訪', '必點菜單: 店長推薦'];
+                target.innerHTML = tags.map(tag => {
+                    const [label, content] = tag.split(': ');
+                    return `<div class="inline-block px-3 py-1 text-[10px] font-bold rounded-full mr-2 mb-1 badge-${label}">${label}</div> <span class="text-xs text-slate-600">${content}</span><br>`;
+                }).join('');
+            }, 1000);
+        }
+
+        function scrollToDay(date) {
+            currentDay = date;
+            const id = `day-${date.replace('/','-')}`;
+            const target = document.getElementById(id);
+            if(target) target.scrollIntoView({ behavior: 'smooth' });
+            document.querySelectorAll('.day-tab-btn').forEach(btn => {
+                if (btn.innerText.includes(date)) {
+                    btn.className = "day-tab-btn px-6 py-2.5 rounded-2xl text-xs font-bold transition whitespace-nowrap border bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-100";
+                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+                } else {
+                    btn.className = "day-tab-btn px-6 py-2.5 rounded-2xl text-xs font-bold transition whitespace-nowrap border bg-white text-slate-500 border-slate-100";
+                }
+            });
+        }
+
+        function renderTools() {
+            const container = document.getElementById('main-content');
+            container.innerHTML = `
+                <div class="animate-fade-in space-y-7">
+                    <div class="bg-indigo-600 p-8 rounded-[40px] text-white shadow-xl shadow-indigo-100">
+                        <span class="text-xs font-black uppercase tracking-[0.2em] opacity-60">Finance Tracker</span>
+                        <h2 class="text-3xl font-bold mt-1">Budget</h2>
+                        <div class="mt-8">
+                            <p class="text-sm opacity-60">Total Spent (JPY)</p>
+                            <p id="total-spent" class="text-5xl font-black mt-1">¥ 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-7 rounded-[40px] shadow-sm border border-slate-100">
+                        <form id="budget-form" class="space-y-4">
+                            <input type="number" id="amt" placeholder="金額 (¥)" required class="w-full p-5 bg-slate-50 rounded-2xl border-none focus:ring-2 focus:ring-indigo-500 font-bold text-lg">
+                            <input type="text" id="note" placeholder="花費內容 (例如：晚餐)" required class="w-full p-5 bg-slate-50 rounded-2xl border-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="submit" class="w-full py-5 bg-indigo-600 text-white font-bold rounded-2xl shadow-lg shadow-indigo-100 active:scale-95 transition">Add Record</button>
+                        </form>
+                    </div>
+                    <div id="budget-list" class="space-y-4"></div>
+                </div>
+            `;
+            if (window.firebaseReady) setupBudgetSync();
+            document.getElementById('budget-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const amt = document.getElementById('amt').value;
+                const note = document.getElementById('note').value;
+                await window.addBudget({ amount: parseInt(amt), description: note });
+                e.target.reset();
+            });
+        }
+
+        function setupBudgetSync() {
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'sendai-premium-app';
+            const q = query(collection(window.db, 'artifacts', appId, 'users', window.userId, 'budget'));
+            onSnapshot(q, (snapshot) => {
+                const list = document.getElementById('budget-list');
+                let total = 0; const items = [];
+                snapshot.forEach(doc => { const d = doc.data(); items.push(d); total += d.amount; });
+                const totalEl = document.getElementById('total-spent');
+                if(totalEl) totalEl.innerText = `¥ ${total.toLocaleString()}`;
+                if(list) list.innerHTML = items.sort((a,b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0)).map(i => `
+                    <div class="bg-white p-5 rounded-[24px] flex justify-between items-center shadow-sm border border-slate-50">
+                        <div><p class="font-bold text-slate-800 text-base">${i.description}</p>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold mt-1">${i.timestamp ? new Date(i.timestamp.seconds*1000).toLocaleTimeString() : 'Syncing...'}</p></div>
+                        <span class="font-black text-slate-700 text-lg">¥ ${i.amount.toLocaleString()}</span>
+                    </div>`).join('') || '<p class="text-center text-slate-300 py-12">No data yet</p>';
+            });
+        }
+
+        function renderInfo() {
+            const container = document.getElementById('main-content');
+            container.innerHTML = `
+                <div class="animate-fade-in space-y-7">
+                    <h2 class="text-3xl font-bold text-slate-800 px-1">Travel Info</h2>
+                    <div class="space-y-6 mb-10">
+                        ${CAR_RENTAL_DATA.map(car => `
+                            <div class="bg-white p-7 rounded-[40px] border border-indigo-100 shadow-sm">
+                                <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-4">Car Rental</p>
+                                <div class="flex items-center gap-5 mb-6"><div class="w-14 h-14 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 text-2xl shadow-inner">🚗</div>
+                                <div><h3 class="font-bold text-slate-800 text-xl">${car.company}</h3><p class="text-xs text-slate-400">取：${car.pickup}</p></div></div>
+                                <div class="grid grid-cols-1 gap-4"><div class="bg-slate-50 p-4 rounded-[24px]"><p class="text-[10px] font-bold text-slate-400 uppercase mb-1">還車</p><p class="font-bold text-slate-700 text-sm">${car.return}</p></div>
+                                <div class="grid grid-cols-2 gap-4"><div class="bg-slate-50 p-4 rounded-[24px]"><p class="text-[10px] font-bold text-slate-400 uppercase mb-1">代號</p><p class="font-bold text-indigo-600 text-xs overflow-hidden">${car.bookingCode}</p></div>
+                                <div class="bg-slate-50 p-4 rounded-[24px]"><p class="text-[10px] font-bold text-slate-400 uppercase mb-1">電話</p><p class="font-medium text-slate-700 text-[10px]">${car.phone}</p></div></div>
+                                <div class="bg-slate-50 p-4 rounded-[24px]"><p class="text-[10px] font-bold text-slate-400 uppercase mb-1">方案</p><p class="text-xs text-slate-600">${car.plan}</p></div>
+                                ${car.link ? `<a href="${car.link}" target="_blank" class="w-full py-4 bg-indigo-600 text-white font-bold rounded-2xl text-center text-sm shadow-lg">查看租車證明</a>` : ''}</div>
+                            </div>`).join('')}
+                    </div>
+                    <div class="space-y-6">
+                        ${ACCOMMODATIONS_DATA.map(acc => `
+                            <div class="bg-white p-7 rounded-[40px] border border-slate-100 shadow-sm">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Accommodation</p>
+                                <div class="flex items-center gap-5 mb-6"><div class="w-14 h-14 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 text-2xl shadow-inner">🏨</div>
+                                <div><h3 class="font-bold text-slate-800 text-xl">${acc.name}</h3><p class="text-sm text-slate-400">${acc.date}</p></div></div>
+                                <div class="grid grid-cols-1 gap-4"><div class="bg-slate-50 p-4 rounded-[24px]"><p class="text-[10px] font-bold text-slate-400 uppercase mb-1">預約編號</p><p class="font-bold text-indigo-600 text-xs overflow-hidden text-ellipsis">${acc.bookingCode}</p></div>
+                                <div class="bg-slate-50 p-4 rounded-[24px]"><p class="text-[10px] font-bold text-slate-400 uppercase mb-1">電話</p><p class="font-medium text-slate-700">${acc.phone}</p></div>
+                                ${acc.link ? `<a href="${acc.link}" target="_blank" class="w-full py-4 bg-slate-800 text-white font-bold rounded-2xl text-center text-sm shadow-lg">查看證明文件</a>` : ''}</div>
+                            </div>`).join('')}
+                        <div class="bg-rose-50 p-8 rounded-[40px] border border-rose-100 text-center"><p class="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-3">Emergency SOS</p><p class="text-rose-600 font-black text-2xl">Police: 110 / Ambulance: 119</p></div>
+                    </div>
+                </div>`;
+        }
+
+        window.openNavigation = (location) => {
+            const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+            window.open(url, '_blank');
+        };
+        window.onload = () => navigate('itinerary');
+    </script>
+</body>
+</html>
